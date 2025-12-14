@@ -1,0 +1,142 @@
+[
+  {
+    "userId": "1c3bf3c0-497e-4c77-88d7-d542725bc7fa",
+    "firebaseUid": "48a72538-f163-4a2f-9d9f-193182c738b7",
+    "email": "elda.herzog98@agrobridge.com",
+    "password": "H4gfZfOWANB8",
+    "role": "FARMER"
+  },
+  {
+    "userId": "f9766501-b6a7-479a-8194-136997802ad6",
+    "firebaseUid": "e8b68782-d873-43f6-b89a-16f0c175d975",
+    "email": "simeon_dibbert@agrobridge.com",
+    "password": "1RkyGtiewbXn",
+    "role": "FARMER"
+  },
+  {
+    "userId": "d20e405b-3984-4cd8-9694-5dc1b70a046f",
+    "firebaseUid": "4a2d0813-e061-4a40-a993-1f1b2eb0871f",
+    "email": "mellie.hirthe-streich@agrobridge.com",
+    "password": "EqhZ_nTafz6D",
+    "role": "FARMER"
+  },
+  {
+    "userId": "2ab225b7-abd4-4a30-92f8-f447d8f9a47a",
+    "firebaseUid": "e327a243-5fe3-40b9-8088-2afeeb393c75",
+    "email": "joey_cassin@agrobridge.com",
+    "password": "g5wKGkDuKmg8",
+    "role": "FARMER"
+  },
+  {
+    "userId": "f90bb2cc-7337-42c4-baac-9ac86c4e0b49",
+    "firebaseUid": "6053ab8f-f28d-4a67-b0f8-2a0f2c766cb4",
+    "email": "niko_bernier@agrobridge.com",
+    "password": "dL8UqSluEtQL",
+    "role": "FARMER"
+  },
+  {
+    "userId": "29ad81f1-6764-49b5-8a7f-abfd6fb72877",
+    "firebaseUid": "5b635472-6bbc-4636-920f-a679a5a318fc",
+    "email": "delores.schiller@agrobridge.com",
+    "password": "MHqZDKnh5EpM",
+    "role": "FARMER"
+  },
+  {
+    "userId": "43a01f49-bd8d-485d-8393-8f8441f7da92",
+    "firebaseUid": "8374e73a-5e39-45bf-9b67-98e9c54580b8",
+    "email": "brando_donnelly@agrobridge.com",
+    "password": "wRopAgTGOfWy",
+    "role": "FARMER"
+  },
+  {
+    "userId": "66f27d8e-de5c-4daa-b54f-3c7a116b53e9",
+    "firebaseUid": "65389abd-43d9-4a0f-85ae-cd8f2fe18b21",
+    "email": "jailyn.grady@agrobridge.com",
+    "password": "tCW_S2XAzkky",
+    "role": "FARMER"
+  },
+  {
+    "userId": "1f21cfa7-8534-47e2-9def-5eb20e8816c9",
+    "firebaseUid": "b77b84d3-ef1e-44ff-83b6-6855c615d8ec",
+    "email": "kristina_prohaska94@agrobridge.com",
+    "password": "_aAlwCl9CcnY",
+    "role": "FARMER"
+  },
+  {
+    "userId": "96554892-ba80-421e-aeab-eae0c38b52d9",
+    "firebaseUid": "97e49117-3e09-4afc-a31d-7000399ad3cb",
+    "email": "antone_christiansen73@agrobridge.com",
+    "password": "zh5TvAttJECS",
+    "role": "FARMER"
+  },
+  {
+    "userId": "60007f76-61d6-421a-bd63-d30398f807a0",
+    "firebaseUid": "12446742-d513-486c-be9c-a2542dfef3ad",
+    "email": "deonte.hettinger57@agrobridge.com",
+    "password": "zy0WV4fYAqzo",
+    "role": "FARMER"
+  },
+  {
+    "userId": "132fb67b-b0d0-4b0a-85a5-b6b5f2e351c6",
+    "firebaseUid": "49c7f7ab-98c0-42b6-9640-011b5bd0a770",
+    "email": "antone.douglas87@agrobridge.com",
+    "password": "6UAknZQwPDQ8",
+    "role": "FARMER"
+  },
+  {
+    "userId": "b97ac373-aa05-4644-848e-90f5ce01c6cb",
+    "firebaseUid": "814205e7-01b4-464a-a99b-febc058c5643",
+    "email": "eulalia_oconnell@agrobridge.com",
+    "password": "B_bDffvFteAV",
+    "role": "FARMER"
+  },
+  {
+    "userId": "ae7e7b88-0375-4daa-8498-20d082cb24ea",
+    "firebaseUid": "a2eb1543-a287-4b64-bcde-fe70632c2469",
+    "email": "emiliano.hand88@agrobridge.com",
+    "password": "_szctpoP_GpT",
+    "role": "FARMER"
+  },
+  {
+    "userId": "33d1ff3d-c73a-40ef-8c86-abefc10af07f",
+    "firebaseUid": "7ad64709-9909-494e-b768-88fa72da909a",
+    "email": "ariane.kuvalis0@agrobridge.com",
+    "password": "eVKH50Vc6Stw",
+    "role": "FARMER"
+  },
+  {
+    "userId": "3d297a4a-99c8-415b-b3f2-48f6b698fbd5",
+    "firebaseUid": "27eeb426-cfcf-44b7-a25a-9e96704ba478",
+    "email": "ada.price52@agrobridge.com",
+    "password": "eFaBF_gW3N9l",
+    "role": "FARMER"
+  },
+  {
+    "userId": "9fd76e65-9b74-4781-99b7-465909a99ca8",
+    "firebaseUid": "b735d0c6-80fc-4339-9b66-29c18e687de3",
+    "email": "jaden_lebsack97@agrobridge.com",
+    "password": "i5szDnAvj5Oh",
+    "role": "FARMER"
+  },
+  {
+    "userId": "07b6c632-b16b-483b-8cf2-767049818ab9",
+    "firebaseUid": "cd2040d8-dd3f-41bb-b86e-76ef682e5ab7",
+    "email": "ruthie.roberts88@agrobridge.com",
+    "password": "PdnNZs9cMfuh",
+    "role": "FARMER"
+  },
+  {
+    "userId": "98427b91-13ca-4e24-bdc6-06deaee086c8",
+    "firebaseUid": "be82a1f0-3a95-4dc5-aa5b-557654737c72",
+    "email": "frances_prosacco42@agrobridge.com",
+    "password": "dSr6DC0RHUSz",
+    "role": "FARMER"
+  },
+  {
+    "userId": "c10d7a66-505d-42c2-ba62-631da01d3e2e",
+    "firebaseUid": "4ff351b2-bd1c-459b-af98-80ed65d8e421",
+    "email": "florian_kiehn23@agrobridge.com",
+    "password": "o8Ib7pDG1701",
+    "role": "FARMER"
+  }
+]

@@ -1,0 +1,144 @@
+// src/controllers/image.controller.v2.ts.example
+// Example implementation using file system storage
+// Rename to image.controller.ts when ready to use
+
+import { Request, Response } from 'express';
+import prisma from '../utils/prisma';
+import multer from 'multer';
+import { CustomRequest } from "../middlewares/authenticateToken";
+import { imageStorage } from '../services/imageStorage.service';
+
+// Multer setup to store files in memory (we'll write to disk ourselves)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB file size limit
+});
+
+export const uploadImage = [
+  upload.single('image'),
+  async (req: CustomRequest, res: Response) => {
+    if (!req.file) {
+      return res.status(400).json({ message: 'No file uploaded.' });
+    }
+
+    if (!req.user) {
+      return res.status(401).json({ message: 'Authentication required.' });
+    }
+
+    try {
+      // Save image to temporary storage
+      const imageMetadata = await imageStorage.saveTempImage(req.file, req.user.id);
+
+      // Create database record with file path instead of binary data
+      const imageRecord = await prisma.images.create({
+        data: {
+          id: imageMetadata.id,
+          filePath: imageMetadata.filePath,
+          url: imageMetadata.url,
+          mimeType: imageMetadata.mimeType,
+          fileSize: imageMetadata.fileSize,
+          isActive: false, // Mark as inactive until product is created
+        },
+      });
+
+      res.status(200).json({ imageId: imageRecord.id });
+    } catch (error: any) {
+      console.error('Error uploading image:', error);
+      res.status(500).json({ 
+        message: 'Failed to upload image.', 
+        error: error.message 
+      });
+    }
+  }
+];
+
+export const getImage = async (req: Request, res: Response) => {
+  const { id } = req.params;
+
+  try {
+    const image = await prisma.images.findUnique({
+      where: { id },
+    });
+
+    if (!image || !image.filePath) {
+      return res.status(404).json({ message: 'Image not found.' });
+    }
+
+    // Check if file exists
+    const exists = await imageStorage.imageExists(image.filePath);
+    if (!exists) {
+      return res.status(404).json({ message: 'Image file not found.' });
+    }
+
+    // Get image buffer from file system
+    const imageBuffer = await imageStorage.getImageBuffer(image.filePath);
+
+    // Set the content type header
+    res.writeHead(200, {
+      'Content-Type': image.mimeType,
+      'Content-Length': imageBuffer.length,
+      'Cache-Control': 'public, max-age=31536000', // Cache for 1 year
+    });
+    res.end(imageBuffer);
+  } catch (error: any) {
+    console.error('Error fetching image:', error);
+    res.status(500).json({ 
+      message: 'Failed to fetch image.', 
+      error: error.message 
+    });
+  }
+};
+
+/**
+ * Move images from temp to product directory after product creation
+ */
+export const moveImagesToProduct = async (
+  imageIds: string[],
+  userId: string,
+  productId: string
+): Promise<void> => {
+  for (const imageId of imageIds) {
+    const image = await prisma.images.findUnique({
+      where: { id: imageId },
+    });
+
+    if (image && image.filePath.startsWith('temp/')) {
+      const newMetadata = await imageStorage.moveToProduct(
+        imageId,
+        image.filePath,
+        userId,
+        productId
+      );
+
+      // Update database record
+      await prisma.images.update({
+        where: { id: imageId },
+        data: {
+          filePath: newMetadata.filePath,
+          url: newMetadata.url,
+          isActive: true,
+        },
+      });
+    }
+  }
+};
+
+/**
+ * Delete image (both file and database record)
+ */
+export const deleteImage = async (imageId: string): Promise<void> => {
+  const image = await prisma.images.findUnique({
+    where: { id: imageId },
+  });
+
+  if (image) {
+    // Delete file
+    await imageStorage.deleteImage(image.filePath);
+    
+    // Delete database record
+    await prisma.images.delete({
+      where: { id: imageId },
+    });
+  }
+};
+

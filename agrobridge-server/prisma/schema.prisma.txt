@@ -1,0 +1,778 @@
+// --- DATASOURCE & GENERATOR ---
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+
+enum UserRole {
+  ADMIN
+  FARMER
+  INVESTOR
+  BUSINESS
+  SUPPLIER
+  LABOR_WORKER
+  DELIVERY_PARTNER
+  ORGANIZATION
+  DELIVERY_PERSON
+  CUSTOMER
+  ADMIN_LEVEL_3 
+  ADMIN_LEVEL_2   
+  ADMIN_LEVEL_1 
+  SYSTEM 
+  COOPERATIVE_MEMBER 
+}
+
+enum FarmingSpecialization {
+  CROPS
+  LIVESTOCK
+}
+
+enum ProductCategory {
+  GRAINS
+  FRUITS
+  VEGETABLES
+  SEEDS
+  FERTILIZERS
+  CHEMICALS
+  LIVESTOCK
+  FEEDS
+  MEDICINE
+  FARM_TOOLS
+  EQUIPMENT
+  OTHER
+}
+
+// Add this with the other enums
+enum LabourSkills {
+  PLOWING
+  PLANTING
+  WEEDING
+  FERTILISING
+  IRRIGATING
+  HARVESTING
+  TILLING
+  PRUNING
+  FENCING
+  MUCKING
+  FEEDING_LIVESTOCK
+  MILKING
+  SHEARING
+  HERDING
+  REPAIRING_FARM_EQUIPMENT
+  PACKING_PRODUCE
+  TENDING_TO_CROPS
+  PEST_CONTROL
+  SORTING_CROPS
+  TRANSPORTING_GOODS
+}
+
+enum LivestockCategory {
+  FISH_FARMING
+  CHICKENS
+  GOATS
+  RAMS
+  CATTLE
+  SHEEP
+  OTHER_LIVESTOCK
+}
+
+enum LoanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  OVERDUE
+  DISBURSED
+  APPROVED_PENDING_DISBURSEMENT
+}
+
+enum CropType {
+  MAIZE
+  CASSAVA
+  YAM
+  COCOA
+  RICE
+  BEANS
+  SOYBEANS
+  GROUNDNUT
+  MILLET
+  SORGHUM
+  WHEAT
+  TOMATO
+  PEPPER
+  ONION
+  PLANTAIN
+  BANANA
+  RUBBER
+}
+
+enum FarmOwnershipStatus {
+  OWNED
+  RENTED
+  LEASED
+  FAMILY
+  COMMUNITY
+  OTHER
+}
+
+enum LoanPurpose {
+  CROP_FARMING
+  LIVESTOCK
+  EQUIPMENT
+  GENERAL
+  NEW_PROJECT
+  UPGRADE
+  SUPPORT
+  SEEDS
+  FERTILIZERS
+  CHEMICALS
+  TRACTOR_HIRE
+  IRRIGATION
+  FARM_EXPENSES
+  OTHER
+}
+
+enum Specialization { 
+  VETERINARY
+  FIELD_OVERSEER
+  AGRONOMIST
+  FIELD_AGENT
+  OTHER
+}
+
+enum OrderStatus {
+  ACCEPTED
+  PROCESSING
+  DELIVERED
+  CANCELLED
+  DISPUTED
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  PRODUCT_PAYMENT
+  DELIVERY_PAYMENT
+  REFUND
+  LOAN_DISBURSEMENT
+  LOAN_REPAYMENT
+  PROCUREMENT_PAYMENT // ✅ NEW
+}
+enum Status {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  SUSPENDED
+
+}
+enum WalletType {
+  WITHDRAWABLE_WALLET
+  UNWITHDRAWABLE_WALLET
+}
+
+enum AccountType {
+  USER
+  INVESTOR_POOL
+  COMPANY_POOL
+  ESCROW_POOL
+  TAKAFUL_POOL // ✅ renamed for clarity
+  COOPERATIVE_POOL 
+  INSURANCE_POOL
+}
+
+enum InvestmentType {
+  GENERAL_POOL
+  DIRECT_LOAN
+}
+
+enum ContributionType {
+  GENERAL
+  TARGETED_LOAN
+  SUBSIDY
+}
+
+// --- MODELS ---
+model User {
+  id                String    @id @default(uuid())
+  firebaseUid       String    @unique
+  serialNo          String?    @unique
+  accountType       String?
+  email             String    @unique
+  firstName         String
+  middleName        String
+  surName           String
+  role              UserRole  @default(FARMER)
+  phoneNumber       String?   @unique
+  nin               String?   @unique
+  bvn               String?   @unique
+  gender            String?
+  state             String?
+  lga               String?
+  isVerified        Boolean
+  isProfileComplete Boolean   @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  profilePicUrl     String?
+  dateOfBirth       DateTime?
+  address           String?   
+  accountStatus     Status    @default(ACTIVE)
+  activeLoanid String?
+  creditScore      Int?
+  rating            Float?
+
+  // Relationships
+  farmerLoans             LoanRequest[]           @relation("FarmerLoanRequests")
+  fundedLoans             LoanRequest[]           @relation("InvestorFundedLoans")
+  products                Product[]
+  livestockProjects       LivestockProject[]
+  farmerProfile           FarmerProfile?
+  businessProfile         BusinessProfile?
+  supplierProfile         SupplierProfile?
+  deliveryPartnerProfile  DeliveryPartnerProfile?
+  laborWorkerProfile      LaborWorkerProfile?
+  investorProfile         InvestorProfile?
+  organizationProfile     OrganizationProfile?
+  overseenLoans           LoanRequest[]           @relation("OverseerAssignedLoans")
+  assignedVeterinaryLoans LoanRequest[]           @relation("VeterinaryAssignedLoans")
+  customerProfile         CustomerProfile?
+  
+
+  // Transactions / Orders
+  auth          Auth?
+  wallet        Wallet?
+  ordersAsBuyer Order[]       @relation("BuyerOrders")
+  ordersAsSeller Order[]      @relation("SellerOrders")
+  ordersAsDeliveryPerson Order[] @relation("DeliveryPersonOrders")
+  transactions  Transaction[]
+  Investment    Investment[]
+
+  LoanRequest LoanRequest[]
+
+
+
+  ProfitShare ProfitShare[]
+
+  Notification Notification[]
+
+  UserNotification UserNotification[]
+
+  Reports Reports[]
+
+  Account Account[]
+
+
+
+
+  
+
+  ProfessionalProfile ProfessionalProfile?
+
+  NonWithdrawableWallet NonWithdrawableWallet?
+}
+
+model Auth {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomerProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProfessionalProfile {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  specialization Specialization
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model InvestorProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  investmentInterests String[]
+  bio                 String?
+  user                User     @relation(fields: [userId], references: [id])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model OrganizationProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  organizationName String
+  organizationType String?
+  department       String?
+  website          String?
+  user             User     @relation(fields: [userId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model FarmerProfile {
+  id                    String                @id @default(uuid())
+  userId                String                @unique
+  user                  User                  @relation(fields: [userId], references: [id])
+  farmingSpecialization FarmingSpecialization
+  cropTypes             CropType[]
+  livestockTypes        LivestockCategory[]
+  farmSize              Int? //representing the size of the farm in hectares
+  farmLocation          String?
+  farmState             String?
+  farmLga               String?
+  farmVillage           String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  name        String
+  active      Boolean         @default(false)
+  description String
+  category    ProductCategory
+  price       Float
+  availability String
+  expiresIn DateTime
+  sellerRating  Int?
+  productLocation    String
+  quantity    Int
+  unit        String
+  imageUrls   Images[]        
+  sellerId    String
+  seller      User            @relation(fields: [sellerId], references: [id])
+  deletedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  orderItems OrderItem[]
+}
+
+model Images {
+  id        String    @id @default(uuid())
+  data      Bytes     @db.ByteA // Stores the image binary data
+  isActive  Boolean   @default(false)
+  mimeType  String    @default("image/jpeg")
+  productId String?
+  product   Product?  @relation(fields: [productId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model LoanRequest {
+  id                 String                @id @default(uuid())
+  farmerId           String
+  serialNo           String?
+  farmer             User                  @relation("FarmerLoanRequests", fields: [farmerId], references: [id])
+  loanPurpose        LoanPurpose           @default(NEW_PROJECT)
+  locationState      String                @default("N/A")
+  locationLGA        String                @default("N/A")
+  locationVillage    String                @default("N/A")
+  farmAreaName       String?
+  farmName           String?
+  farmSize          Float?
+  ownershipStatus    FarmOwnershipStatus   @default(OTHER)
+  estimatedCost      Float
+  requestedAmount    Float
+  reason             String
+  status             LoanStatus            @default(PENDING)
+  rejectionReason    String?
+  approvedAmount     Float?
+  approvedDate       DateTime?
+  documentUrls       String[]              @default([])
+  cropType           CropType?
+  estimatedYield     Float?
+  livestockDetailsId String?               @unique
+  livestockDetails   LivestockLoanDetails? @relation(fields: [livestockDetailsId], references: [id])
+  guarantorId        String?               @unique
+  guarantor          Guarantor?            @relation(fields: [guarantorId], references: [id])
+  overseerId         String?
+  overseer           User?                 @relation("OverseerAssignedLoans", fields: [overseerId], references: [id])
+  veterinaryId       String?
+  veterinary         User?                 @relation("VeterinaryAssignedLoans", fields: [veterinaryId], references: [id])
+  insurancePolicyId  String?               @unique
+  claims             Claim[]
+  commission         Float                 @default(0)
+  durationMonths     Int?
+  deletedAt          DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  // NEW
+  insuranceFee Float?
+  investorId   String?
+  investor     User?   @relation("InvestorFundedLoans", fields: [investorId], references: [id])
+  repaymentSchedules RepaymentSchedule[]
+
+  @@index([status])
+  @@index([farmerId])
+  User User[]
+}
+
+model Guarantor {
+  id          String       @id @default(uuid())
+  name        String
+  placeOfWork String
+  address     String
+  phoneNumber String
+  loanRequest LoanRequest?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Wallet {
+  id                    String     @id @default(uuid())
+  userId                String?    @unique
+  user                  User?      @relation(fields: [userId], references: [id])
+  type                  WalletType @default(WITHDRAWABLE_WALLET)
+  Balance               Float      @default(0.0)
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+}
+model NonWithdrawableWallet {
+  id                    String     @id @default(uuid())
+  userId                String?    @unique
+  user                  User?      @relation(fields: [userId], references: [id])
+  type                  WalletType @default(WITHDRAWABLE_WALLET)
+  Balance               Float      @default(0.0)
+  createdAt             DateTime   @default(now())
+  updatedAt             DateTime   @updatedAt
+}
+
+model LivestockLoanDetails {
+  id                String            @id @default(uuid())
+  loanRequest       LoanRequest?
+  livestockCategory LivestockCategory
+  numberOfAnimals   Int?
+  livestockLocation String
+  livestockLga      String
+  livestockAreaddress String
+  costOfField       Float?
+  livestockPlan     String?
+  feedingCost       Float?
+  housingType       String?
+  waterSource       String?
+  veterinaryPlan    String?
+  marketStrategy    String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model LivestockProject {
+  id                      String            @id @default(uuid())
+  farmerId                String
+  farmer                  User              @relation(fields: [farmerId], references: [id])
+  livestockCategory       LivestockCategory
+  farmLocation            String
+  farmLatitude            Float?
+  farmLongitude           Float?
+  farmSizeMeters          Float
+  housingType             String?
+  waterSource             String?
+  targetQuantity          Int
+  estimatedCost           Float
+  requestedLoanAmount     Float
+  loanPurpose             String
+  documents               String[]          @default([])
+  startDate               DateTime
+  estimatedCompletionDate DateTime
+  status                  LoanStatus        @default(PENDING)
+  rejectionReason         String?
+  approvedAmount          Float?
+  approvedDate            DateTime?
+  assignedOverseerId      String?
+  assignedVetId           String?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+}
+
+model RepaymentSchedule {
+  id                  String       @id @default(uuid())
+  loanRequestId       String
+  loanRequest         LoanRequest  @relation(fields: [loanRequestId], references: [id])
+  dueDate             DateTime
+  amountDue           Float
+  commissionPart      Float
+  principalPart       Float
+  paid                Boolean      @default(false)
+  paidAt              DateTime?
+  paidByTransactionId String?      @unique
+  paidByTransaction   Transaction? @relation("RepaymentTransaction")
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@unique([loanRequestId, dueDate])
+  @@index([loanRequestId])
+  @@index([dueDate])
+}
+
+model BusinessProfile {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id])
+  businessName  String
+  businessType  String?
+  website       String?
+  yearsOfOperation Int?
+  contactPerson String
+  phoneNumber   String
+  address       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SupplierProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id])
+  companyName      String
+  contactPerson    String?
+  phoneNumber      String?
+  address          String?
+  supplyCategories String[] @default([])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model DeliveryPartnerProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  companyName     String
+  contactPerson   String?
+  phoneNumber     String?
+  baseAddress     String?
+  serviceAreaText String?
+  vehicleTypes    String[] @default([])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LaborWorkerProfile {
+  id            String   @id @default(uuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id])
+  skills        LabourSkills[] @default([])
+  availability  String?
+  contactNumber String?
+  bio           String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model InsurancePolicy {
+  id             String       @id @default(uuid())
+  policyNumber   String       @unique
+  provider       String
+  coverageAmount Float
+  startDate      DateTime
+  endDate        DateTime
+  premium        Float
+  coveredRisks   String[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+// --- INVESTMENTS, CONTRIBUTIONS & CLAIMS ---
+model Investment {
+  id         String         @id @default(uuid())
+  investorId String
+  investor   User           @relation(fields: [investorId], references: [id])
+  amount     Float
+  type       InvestmentType
+  createdAt  DateTime       @default(now())
+}
+
+model FundingPool {
+  id              String  @id @default(uuid())
+  name            String
+  description     String?
+  totalAmount     Float   @default(0)
+  availableAmount Float   @default(0)
+
+  claims Claim[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Claim {
+  id     String      @id @default(uuid())
+  loanId String
+  loan   LoanRequest @relation(fields: [loanId], references: [id])
+
+  fundingPoolId String?
+  fundingPool   FundingPool? @relation(fields: [fundingPoolId], references: [id])
+
+  amount    Float
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// --- TRANSACTION & ORDER ---
+model Order {
+  id               String  @id @default(uuid())
+  orderNumber      String? @unique  // Human-readable order ID (e.g., ORD-F-202510-000123)
+  buyerId          String
+  sellerId         String
+  deliveryPersonId String?
+
+  //  Financials
+  goodsAmount       Float // products total (sum of orderItems)
+  deliveryFee       Float // fee paid to courier
+  commissionPercent Float? // optional override, default handled in service
+  status            OrderStatus @default(PROCESSING)
+
+  //  Relations
+  buyer        User          @relation("BuyerOrders", fields: [buyerId], references: [id])
+  orderItems   OrderItem[]
+  transactions Transaction[]
+  seller         User          @relation("SellerOrders", fields: [sellerId], references: [id])
+  deliveryPerson User?         @relation( "DeliveryPersonOrders",fields: [deliveryPersonId], references: [id])
+
+  //  Metadata
+  shippingAddress String?
+  sellerContact   String?
+  buyerContact    String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model OrderItem {
+  id        String @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Transaction {
+  id           String            @id @default(uuid())
+  type         TransactionType
+  status       TransactionStatus @default(PENDING)
+  amount       Float
+  description  String?
+  balanceAfter Float             @default(0)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  orderId       String?
+  order         Order?             @relation(fields: [orderId], references: [id])
+  repaymentId   String?            @unique
+  repayment     RepaymentSchedule? @relation("RepaymentTransaction", fields: [repaymentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  TransactionHistory TransactionHistory[]
+}
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  role      UserRole
+  action    String
+  details   String? // <-- make optional
+  createdAt DateTime @default(now())
+}
+
+model ProfitShare {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Float
+  createdAt DateTime @default(now())
+}
+
+model TransactionHistory {
+  id            String   @id @default(uuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  previousStatus TransactionStatus
+  newStatus      TransactionStatus
+  changedAt      DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  UserNotification UserNotification[]
+}
+
+model UserNotification {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id])
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AdmingNotification {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reports {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportType String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  accountNumber  String
+  balance        Float   @default(0)
+  accountType    AccountType
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

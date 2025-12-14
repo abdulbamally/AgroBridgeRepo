@@ -1,0 +1,79 @@
+## Backend (.gitignore) - Node + TypeScript + Prisma + Firebase
+
+# Node modules
+node_modules/
+
+# Build output
+dist/
+build/
+lib/
+**/dist/
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Prisma generated client
+/src/generated/prisma/
+/prisma/generated/
+
+# Firebase service account keys and credentials
+src/serviceAccountKey.json
+**/serviceAccountKey.json
+firebase-adminsdk-*.json
+
+# Environment files (do not ignore examples like .env.example)
+.env
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Docker runtime artifacts
+docker-compose.override.yml
+
+# Editor directories and system files
+.vscode/
+.idea/
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Sensitive keys/certs
+*.pem
+*.key
+
+# Misc caches
+.cache/
+/.parcel-cache/
+node_modules/
+/src/generated/prisma
+
+
+# Environment variables
+
+
+
+# Firebase Service Account Key
+src/serviceAccountKey.json
+
+# Prisma generated client
+/src/generated/prisma/
+
+
+# Ignore compiled output directories
+**/dist/
+**/node_modules/
+
+# Ignore Firebase service account key (wherever it might be)
+**/serviceAccountKey.json
+
+# Ignore environment variable files

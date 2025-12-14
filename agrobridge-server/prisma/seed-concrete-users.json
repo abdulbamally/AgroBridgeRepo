@@ -1,0 +1,182 @@
+[
+  {
+    "userId": "6ed82cd6-9b1e-4f2a-957b-6c30879993cf",
+    "firebaseUid": "56tcmHXOMMWalwV06abOZqRWy8j2",
+    "email": "rasco+farmer1@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Francis",
+    "surName": "Terry"
+  },
+  {
+    "userId": "fb1fa7a0-0251-4091-bf3a-b713de8e2eae",
+    "firebaseUid": "p08OyOS1UVVlyETbhdYWHt6EfEG2",
+    "email": "rasco+farmer2@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Johnpaul",
+    "surName": "Dietrich"
+  },
+  {
+    "userId": "bab67dbb-19e2-4231-9e69-7854db190e2e",
+    "firebaseUid": "cehfKI2Mzyd68zN78dhLbtzm1Oi2",
+    "email": "rasco+farmer3@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Emilio",
+    "surName": "Mayer"
+  },
+  {
+    "userId": "270dbdc9-cc4c-4930-aa79-43e2e61cbc44",
+    "firebaseUid": "g81mwhtHJQYobbvigWCs11iw9XM2",
+    "email": "rasco+farmer4@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Enos",
+    "surName": "Swaniawski"
+  },
+  {
+    "userId": "bbed0df7-e811-4ad7-bae5-e75aa1db51bc",
+    "firebaseUid": "NyihRyFKhbZuYZGwk3bT06OV4Vh1",
+    "email": "rasco+farmer5@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Katarina",
+    "surName": "Yundt"
+  },
+  {
+    "userId": "43c7032a-29c3-4d0d-83aa-2575bf9e7c39",
+    "firebaseUid": "mknUR9TyGKNapTzRrSkZBduUN0v1",
+    "email": "rasco+farmer6@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Marisa",
+    "surName": "Greenfelder"
+  },
+  {
+    "userId": "d2f75f43-5308-405b-b8b3-6f63594c9f71",
+    "firebaseUid": "xa4PbKRZ0oUdkoN8nJJvMWZMFaa2",
+    "email": "rasco+farmer7@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Zena",
+    "surName": "Hoppe"
+  },
+  {
+    "userId": "89421bf8-8259-4505-b327-8ef816f8e2fd",
+    "firebaseUid": "vbU6LV8tQJWejhEANnVoxlkArJf1",
+    "email": "rasco+farmer8@example.com",
+    "password": "Password123!",
+    "role": "FARMER",
+    "firstName": "Bertrand",
+    "surName": "Turner"
+  },
+  {
+    "userId": "5ff66949-ad76-4054-9898-ea628b471412",
+    "firebaseUid": "BAkSOOq3ZYUFG1QbdZeJmchl6yS2",
+    "email": "rasco+supplier1@example.com",
+    "password": "Password123!",
+    "role": "SUPPLIER",
+    "firstName": "Ora",
+    "surName": "Willms"
+  },
+  {
+    "userId": "19b232f1-9448-4a05-bbef-b8bb27f9fcba",
+    "firebaseUid": "8HydOs4fONVw73e743KMr9wHwvT2",
+    "email": "rasco+supplier2@example.com",
+    "password": "Password123!",
+    "role": "SUPPLIER",
+    "firstName": "Shanny",
+    "surName": "Weber"
+  },
+  {
+    "userId": "d0682835-3d38-4622-80d2-cebd8af1b0c0",
+    "firebaseUid": "nUL2CKL1Y4dln3PwPR6zV3y4o6u1",
+    "email": "rasco+supplier3@example.com",
+    "password": "Password123!",
+    "role": "SUPPLIER",
+    "firstName": "Ladarius",
+    "surName": "Mraz"
+  },
+  {
+    "userId": "b6803bf8-59fb-4c18-952c-5a5daf8c3cda",
+    "firebaseUid": "evuLN9pocYfW7jjdaxoeYWYNULD2",
+    "email": "rasco+supplier4@example.com",
+    "password": "Password123!",
+    "role": "SUPPLIER",
+    "firstName": "Elroy",
+    "surName": "McKenzie"
+  },
+  {
+    "userId": "a430a6b0-872e-47c9-b7fd-37c1ec3af1e1",
+    "firebaseUid": "wh0cyHzJ4Wcf1jeReo5vBjETy2Q2",
+    "email": "rasco+supplier5@example.com",
+    "password": "Password123!",
+    "role": "SUPPLIER",
+    "firstName": "Aurore",
+    "surName": "Balistreri"
+  },
+  {
+    "userId": "1afb87d6-7a34-4996-ba13-cb5e937a0090",
+    "firebaseUid": "IWURYNv7u1OZxad94FQ6DycY3JA2",
+    "email": "rasco+deliverypartner1@example.com",
+    "password": "Password123!",
+    "role": "DELIVERY_PARTNER",
+    "firstName": "Mariah",
+    "surName": "Jacobs"
+  },
+  {
+    "userId": "b9cbc7e7-d198-4c0f-b15e-b0fc10f8cd1b",
+    "firebaseUid": "1GQQmgyUPKUz9XBGjm1NEQCpC3A3",
+    "email": "rasco+deliverypartner2@example.com",
+    "password": "Password123!",
+    "role": "DELIVERY_PARTNER",
+    "firstName": "Eulah",
+    "surName": "Bruen"
+  },
+  {
+    "userId": "270df191-b235-49cb-9f18-3feed2a7525f",
+    "firebaseUid": "2UqlQQZ8eTXuKHoIzKzbZI5iaDw2",
+    "email": "rasco+deliverypartner3@example.com",
+    "password": "Password123!",
+    "role": "DELIVERY_PARTNER",
+    "firstName": "Mekhi",
+    "surName": "Buckridge"
+  },
+  {
+    "userId": "23d99072-6ee2-4033-ba9d-e21bbd245595",
+    "firebaseUid": "v6qGd2Rm7CZKsJFJJpzcKCtKW5v1",
+    "email": "rasco+customer1@example.com",
+    "password": "Password123!",
+    "role": "CUSTOMER",
+    "firstName": "Jeramie",
+    "surName": "Toy"
+  },
+  {
+    "userId": "f5293ead-a600-4b22-8119-15a09c5507f6",
+    "firebaseUid": "sMh9zv5GIQZBMuIbuO2XTaimaDC3",
+    "email": "rasco+customer2@example.com",
+    "password": "Password123!",
+    "role": "CUSTOMER",
+    "firstName": "Aiyana",
+    "surName": "Toy"
+  },
+  {
+    "userId": "e715b3a4-3d69-49b9-a6b2-3efbed29be1e",
+    "firebaseUid": "bxMukaHlHeYSsCiBuTY9qi5DdjW2",
+    "email": "rasco+customer3@example.com",
+    "password": "Password123!",
+    "role": "CUSTOMER",
+    "firstName": "Octavia",
+    "surName": "Greenholt"
+  },
+  {
+    "userId": "2dd1973d-c573-4ca8-b6cc-7eac7ac578e7",
+    "firebaseUid": "RoSrNyzt5qM4CMITvZzbRNue6eq2",
+    "email": "rasco+customer4@example.com",
+    "password": "Password123!",
+    "role": "CUSTOMER",
+    "firstName": "Ross",
+    "surName": "Gutkowski"
+  }
+]

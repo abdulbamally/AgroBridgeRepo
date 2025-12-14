@@ -1,0 +1,1142 @@
+// --- DATASOURCE & GENERATOR ---
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+enum ProcurementStatus {
+  PENDING
+  APPROVED
+  PROCUREMENT_IN_PROGRESS
+  DELIVERED
+  COMPLETED
+  CANCELLED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  SOLD
+  EXPIRED
+  SUSPENDED
+}
+
+enum ServiceType {
+  EQUIPMENT_RENTAL
+  LABOR_SERVICES
+  CONSULTATION
+  TRANSPORTATION
+  PROCESSING
+  OTHER_SERVICES
+}
+
+enum UserRole {
+  ADMIN
+  FARMER
+  INVESTOR
+  BUSINESS
+  SUPPLIER
+  LABOR_WORKER
+  DELIVERY_PARTNER
+  ORGANIZATION
+  DELIVERY_PERSON
+  CUSTOMER
+  ADMIN_LEVEL_3
+  ADMIN_LEVEL_2
+  ADMIN_LEVEL_1
+  SYSTEM
+  COOPERATIVE_MEMBER
+}
+
+enum FarmingSpecialization {
+  CROPS
+  LIVESTOCK
+}
+
+enum ProductCategory {
+  GRAINS
+  FRUITS
+  VEGETABLES
+  SEEDS
+  FERTILIZERS
+  CHEMICALS
+  LIVESTOCK
+  FEEDS
+  MEDICINE
+  FARM_TOOLS
+  EQUIPMENT
+  OTHER
+}
+
+// Add this with the other enums
+enum LabourSkills {
+  PLOWING
+  PLANTING
+  WEEDING
+  FERTILISING
+  IRRIGATING
+  HARVESTING
+  TILLING
+  PRUNING
+  FENCING
+  MUCKING
+  FEEDING_LIVESTOCK
+  MILKING
+  SHEARING
+  HERDING
+  REPAIRING_FARM_EQUIPMENT
+  PACKING_PRODUCE
+  TENDING_TO_CROPS
+  PEST_CONTROL
+  SORTING_CROPS
+  TRANSPORTING_GOODS
+}
+
+enum LivestockCategory {
+  FISH_FARMING
+  CHICKENS
+  GOATS
+  RAMS
+  CATTLE
+  SHEEP
+  OTHER_LIVESTOCK
+}
+
+enum LoanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  OVERDUE
+  DISBURSED
+  APPROVED_PENDING_DISBURSEMENT
+}
+
+enum NotificationType {
+  TRANSACTION
+  ORDER_UPDATE
+  INCOMING_TRANSFER
+  ESCROW_RELEASE
+  LOAN_STATUS
+  REFUND
+}
+
+enum CropType {
+  MAIZE
+  CASSAVA
+  YAM
+  COCOA
+  RICE
+  BEANS
+  SOYBEANS
+  GROUNDNUT
+  MILLET
+  SORGHUM
+  WHEAT
+  TOMATO
+  PEPPER
+  ONION
+  PLANTAIN
+  BANANA
+  RUBBER
+}
+
+enum FarmOwnershipStatus {
+  OWNED
+  RENTED
+  LEASED
+  FAMILY
+  COMMUNITY
+  OTHER
+}
+
+enum LoanPurpose {
+  CROP_FARMING
+  LIVESTOCK
+  EQUIPMENT
+  GENERAL
+  NEW_PROJECT
+  UPGRADE
+  SUPPORT
+  SEEDS
+  FERTILIZERS
+  CHEMICALS
+  TRACTOR_HIRE
+  IRRIGATION
+  FARM_EXPENSES
+  OTHER
+}
+
+enum Specialization {
+  VETERINARY
+  FIELD_OVERSEER
+  AGRONOMIST
+  FIELD_AGENT
+  OTHER
+}
+
+enum RestrictionType {
+  DEPOSIT_RISTRICTION
+  WITHDRAWAL_RESTRICTION
+  EXCHANGE_RESTRICTION
+  TRANSFER_RESTRICTION
+  NONE
+  OTHER
+}
+
+enum OrderStatus {
+  ACCEPTED
+  PROCESSING
+  DELIVERED
+  CANCELLED
+  DISPUTED
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REVERSED
+}
+
+enum TransactionType {
+  EXPENSE
+  TRANSFER
+  PROFIT_SHARE
+  DEPOSIT
+  WITHDRAWAL
+  INCOMING_TRANSFER
+  PRODUCT_PAYMENT
+  DELIVERY_PAYMENT
+  REFUND
+  LOAN_DISBURSEMENT
+  LOAN_REPAYMENT
+  PROCUREMENT_PAYMENT
+  PLATFORM_COMMISSION
+  ESCROW_HOLD
+  ESCROW_RELEASE
+  POOL_CONTRIBUTION
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  SUSPENDED
+}
+
+enum WalletType {
+  USER
+  UNWITHDRAWABLE_WALLET
+  COMPANY_ESCROW
+  INVESTOR_POOL
+  COOPERATIVE_POOL
+  TAKAFUL_POOL
+}
+
+enum AccountType {
+  USER
+  INVESTOR_POOL
+  COMPANY_POOL
+  ESCROW_POOL
+  TAKAFUL_POOL // ✅ renamed for clarity
+  COOPERATIVE_POOL
+  INSURANCE_POOL
+  NGO_POOL
+}
+
+enum AccountTier {
+  TIER_1
+  TIER_2
+  TIER_3
+}
+
+enum InvestmentType {
+  GENERAL_POOL
+  DIRECT_LOAN
+}
+
+enum ContributionType {
+  GENERAL
+  TARGETED_LOAN
+  SUBSIDY
+}
+
+enum PaymentStatus {
+  PENDING
+  Paid
+  REFUNDED
+}
+
+// --- MODELS ---
+
+model User {
+  id                String       @id @default(uuid())
+  firebaseUid       String       @unique
+  serialNo          String?      @unique
+  accountType       String?
+  accountTier       AccountTier?
+  email             String       @unique
+  firstName         String
+  middleName        String
+  surName           String
+  role              UserRole     @default(FARMER)
+  phoneNumber       String?      @unique
+  nin               String?      @unique
+  bvn               String?      @unique
+  gender            String?
+  state             String?
+  lga               String?
+  isVerified        Boolean
+  isProfileComplete Boolean      @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  profilePicUrl     String?
+  dateOfBirth       DateTime?
+  address           String?
+  accountStatus     Status       @default(ACTIVE)
+  activeLoanid      String?
+  creditScore       Int?
+  rating            Float?
+  transactionPin    String? // Hashed 4-digit transaction PIN
+
+  // Relationships
+  transactionsInitiated  Transaction[]           @relation("TransactionUser")
+  transactionsApproved   Transaction[]           @relation("ApprovedByUser")
+  farmerLoans            LoanRequest[]           @relation("FarmerLoanRequests")
+  fundedLoans            LoanRequest[]           @relation("InvestorFundedLoans")
+  products               Product[]
+  livestockProjects      LivestockProject[]
+  farmerProfile          FarmerProfile?
+  businessProfile        BusinessProfile?
+  supplierProfile        SupplierProfile?
+  deliveryPartnerProfile DeliveryPartnerProfile?
+  laborWorkerProfile     LaborWorkerProfile?
+  investorProfile        InvestorProfile?
+  organizationProfile    OrganizationProfile?
+  customerProfile        CustomerProfile?
+
+  // Transactions / Orders
+  auth                   Auth?
+  wallet                 Wallet?
+  ordersAsBuyer          Order[]              @relation("BuyerOrders")
+  ordersAsSeller         Order[]              @relation("SellerOrders")
+  ordersAsDeliveryPerson Order[]              @relation("DeliveryPersonOrders")
+  Investment             Investment[]
+  LoanRequest            LoanRequest[]
+  ProfitShare            ProfitShare[]
+  Notification           Notification[]
+  UserNotification       UserNotification[]
+  Reports                Reports[]
+  ProfessionalProfile    ProfessionalProfile?
+
+  ProcurementRequest ProcurementRequest[]
+  ProcurementItem    ProcurementItem[]
+  ProductView        ProductView[]
+  ProductClick       ProductClick[]
+  UserSearch         UserSearch[]
+  SavedProduct       SavedProduct[]
+  UserPreferences    UserPreferences[]
+  marketPriceAlerts  MarketPriceAlert[]
+  visitorEvents      VisitorEvent[]
+
+  @@index([role])
+  @@index([isVerified])
+  @@index([createdAt])
+  @@index([email])
+}
+
+model Auth {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CustomerProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProfessionalProfile {
+  id             String         @id @default(uuid())
+  userId         String         @unique
+  specialization Specialization
+  user           User           @relation(fields: [userId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model InvestorProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  investmentInterests String[]
+  bio                 String?
+  user                User     @relation(fields: [userId], references: [id])
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model OrganizationProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  organizationName String
+  organizationType String?
+  department       String?
+  website          String?
+  user             User     @relation(fields: [userId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model FarmerProfile {
+  id                    String                @id @default(uuid())
+  userId                String                @unique
+  user                  User                  @relation(fields: [userId], references: [id])
+  farmingSpecialization FarmingSpecialization
+  cropTypes             CropType[]
+  livestockTypes        LivestockCategory[]
+  farmSize              Int? //representing the size of the farm in hectares
+  farmLocation          String?
+  farmState             String?
+  farmLga               String?
+  farmVillage           String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+}
+
+model Product {
+  id              String          @id @default(uuid())
+  name            String
+  active          Boolean         @default(false)
+  description     String
+  category        ProductCategory
+  price           Float
+  availability    String
+  expiresIn       DateTime
+  sellerRating    Int?
+  productLocation String
+  quantity        Int
+  unit            String
+  imageUrls       Images[]
+  sellerId        String
+  seller          User            @relation(fields: [sellerId], references: [id])
+  deletedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  status          ProductStatus   @default(ACTIVE)
+  serviceType     ServiceType? // NULL means it's a physical product
+  latitude        Float?
+  longitude       Float?
+  tags            String[] // For better categorization
+  boostUntil      DateTime? // Paid promotion
+  viewsCount      Int             @default(0)
+  clicksCount     Int             @default(0)
+  orderCount      Int             @default(0)
+
+  orderItems OrderItem[]
+
+  ProductView ProductView[]
+
+  ProductClick ProductClick[]
+
+  SavedProduct SavedProduct[]
+
+  @@index([category])
+  @@index([status])
+  @@index([createdAt])
+  @@index([sellerId])
+  @@index([latitude, longitude])
+}
+
+model Images {
+  id        String   @id @default(uuid())
+  data      Bytes    @db.ByteA // Stores the image binary data
+  isActive  Boolean  @default(false)
+  mimeType  String   @default("image/jpeg")
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LoanRequest {
+  id                  String                @id @default(uuid())
+  farmerId            String
+  serialNo            String?
+  farmer              User                  @relation("FarmerLoanRequests", fields: [farmerId], references: [id])
+  loanPurpose         LoanPurpose           @default(NEW_PROJECT)
+  locationState       String                @default("N/A")
+  locationLGA         String                @default("N/A")
+  locationVillage     String                @default("N/A")
+  farmAreaName        String?
+  farmName            String?
+  farmSize            Float?
+  ownershipStatus     FarmOwnershipStatus   @default(OTHER)
+  estimatedCost       Float
+  requestedAmount     Float
+  disbursement        String?
+  repaidAmount        Float?
+  reason              String
+  status              LoanStatus            @default(PENDING)
+  rejectionReason     String?
+  approvedAmount      Float?
+  monthlyPayment      Float?
+  progressPercentage  Float?
+  approvedDate        DateTime?
+  rejectedDate        DateTime?
+  disbursedDate       DateTime?
+  dueDate             DateTime?
+  documentUrls        String[]              @default([])
+  cropType            CropType?
+  estimatedYield      Float?
+  livestockDetailsId  String?               @unique
+  livestockDetails    LivestockLoanDetails? @relation(fields: [livestockDetailsId], references: [id])
+  guarantorId         String?               @unique
+  guarantor           Guarantor?            @relation(fields: [guarantorId], references: [id])
+  overseerId          String?
+  veterinaryId        String?
+  insurancePolicyId   String?               @unique
+  claims              Claim[]
+  commission          Float                 @default(0)
+  durationMonths      Int?
+  deletedAt           DateTime?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  procurementRequests ProcurementRequest[]
+
+  // NEW
+  insuranceFee       Float?
+  investorId         String?
+  investor           User?               @relation("InvestorFundedLoans", fields: [investorId], references: [id])
+  repaymentSchedules RepaymentSchedule[]
+  User               User[]
+  transactions       Transaction[]
+
+  @@index([status])
+  @@index([farmerId])
+  @@index([createdAt])
+}
+
+model OverSeer {
+  id          String   @id @default(uuid())
+  userId      String?  @unique
+  address     String
+  phoneNumber String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Guarantor {
+  id          String       @id @default(uuid())
+  surName     String?
+  firstName   String?
+  middleName  String?
+  placeOfWork String
+  address     String
+  phoneNumber String
+  loanRequest LoanRequest?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model MeansOfIdentification {
+  id  String @id @default(uuid())
+  NIN Int
+  BVN Int
+}
+
+model Wallet {
+  id          String          @id @default(uuid())
+  userId      String?         @unique
+  user        User?           @relation(fields: [userId], references: [id])
+  type        WalletType      @default(USER)
+  Balance     Float           @default(0.0)
+  restriction RestrictionType @default(NONE)
+  // withdrawableBalance   Float      @default(0.0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  transactionsTo   Transaction[] @relation("ToAccount")
+  transactionsFrom Transaction[] @relation("FromAccount")
+}
+
+model LivestockLoanDetails {
+  id                  String            @id @default(uuid())
+  loanRequest         LoanRequest?
+  livestockCategory   LivestockCategory
+  numberOfAnimals     Int?
+  livestockLocation   String
+  livestockLga        String
+  livestockAreaddress String
+  costOfField         Float?
+  livestockPlan       String?
+  feedingCost         Float?
+  housingType         String?
+  waterSource         String?
+  veterinaryPlan      String?
+  marketStrategy      String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+}
+
+model LivestockProject {
+  id                      String            @id @default(uuid())
+  farmerId                String
+  farmer                  User              @relation(fields: [farmerId], references: [id])
+  livestockCategory       LivestockCategory
+  farmLocation            String
+  farmLatitude            Float?
+  farmLongitude           Float?
+  farmSizeMeters          Float
+  housingType             String?
+  waterSource             String?
+  targetQuantity          Int
+  estimatedCost           Float
+  requestedLoanAmount     Float
+  loanPurpose             String
+  documents               String[]          @default([])
+  startDate               DateTime
+  estimatedCompletionDate DateTime
+  status                  LoanStatus        @default(PENDING)
+  rejectionReason         String?
+  approvedAmount          Float?
+  approvedDate            DateTime?
+  assignedOverseerId      String?
+  assignedVetId           String?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+}
+
+model RepaymentSchedule {
+  id                  String       @id @default(uuid())
+  loanRequestId       String
+  loanRequest         LoanRequest  @relation(fields: [loanRequestId], references: [id])
+  dueDate             DateTime
+  amountDue           Float
+  commissionPart      Float
+  principalPart       Float
+  paid                Boolean      @default(false)
+  paidAt              DateTime?
+  paidByTransactionId String?      @unique
+  paidByTransaction   Transaction? @relation("RepaymentTransaction", fields: [paidByTransactionid], references: [id])
+  paidByTransactionid String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@unique([loanRequestId, dueDate])
+  @@index([loanRequestId])
+  @@index([dueDate])
+}
+
+model BusinessProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id])
+  businessName     String
+  businessType     String?
+  website          String?
+  yearsOfOperation Int?
+  contactPerson    String
+  phoneNumber      String
+  address          String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model SupplierProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id])
+  companyName      String
+  contactPerson    String?
+  phoneNumber      String?
+  address          String?
+  supplyCategories String[] @default([])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model DeliveryPartnerProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  companyName     String
+  contactPerson   String?
+  phoneNumber     String?
+  baseAddress     String?
+  serviceAreaText String?
+  vehicleTypes    String[] @default([])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model LaborWorkerProfile {
+  id            String         @id @default(uuid())
+  userId        String         @unique
+  user          User           @relation(fields: [userId], references: [id])
+  skills        LabourSkills[] @default([])
+  availability  String?
+  contactNumber String?
+  bio           String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model InsurancePolicy {
+  id             String   @id @default(uuid())
+  policyNumber   String   @unique
+  provider       String
+  coverageAmount Float
+  startDate      DateTime
+  endDate        DateTime
+  premium        Float
+  coveredRisks   String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// --- INVESTMENTS, CONTRIBUTIONS & CLAIMS ---
+model Investment {
+  id         String         @id @default(uuid())
+  investorId String
+  investor   User           @relation(fields: [investorId], references: [id])
+  amount     Float
+  type       InvestmentType
+  createdAt  DateTime       @default(now())
+}
+
+model FundingPool {
+  id              String  @id @default(uuid())
+  name            String
+  description     String?
+  totalAmount     Float   @default(0)
+  availableAmount Float   @default(0)
+
+  claims Claim[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Claim {
+  id     String      @id @default(uuid())
+  loanId String
+  loan   LoanRequest @relation(fields: [loanId], references: [id])
+
+  fundingPoolId String?
+  fundingPool   FundingPool? @relation(fields: [fundingPoolId], references: [id])
+
+  amount    Float
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// --- TRANSACTION & ORDER ---
+model Order {
+  id               String   @id @default(uuid())
+  orderNumber      String?  @unique // Human-readable order ID (e.g., ORD-F-202510-000123)
+  buyerId          String
+  sellerId         String
+  deliveryPersonId String?
+  hasDispute       Boolean?
+  disputeReason    String?
+
+  paymentStatus PaymentStatus
+
+  //  Financials
+  goodsAmount       Float // products total (sum of orderItems)
+  deliveryFee       Float // fee paid to courier
+  commissionPercent Float? // optional override, default handled in service
+  status            OrderStatus @default(PROCESSING)
+
+  //  Relations
+  buyer          User          @relation("BuyerOrders", fields: [buyerId], references: [id])
+  orderItems     OrderItem[]
+  transactions   Transaction[]
+  seller         User          @relation("SellerOrders", fields: [sellerId], references: [id])
+  deliveryPerson User?         @relation("DeliveryPersonOrders", fields: [deliveryPersonId], references: [id])
+
+  //  Metadata
+  shippingAddress String?
+  sellerContact   String?
+  buyerContact    String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([status])
+}
+
+model OrderItem {
+  id        String @id @default(uuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Transaction {
+  id            String            @id @default(cuid())
+  userId        String
+  user          User              @relation("TransactionUser", fields: [userId], references: [id])
+  amount        Decimal           @db.Decimal(12, 2)
+  type          TransactionType
+  status        TransactionStatus @default(PENDING)
+  description   String
+  balanceAfter  Decimal           @db.Decimal(12, 2)
+  fromAccountId String?
+  toAccountId   String?
+  reference     String            @unique
+  loanRequestId String?
+  orderId       String?
+  procurementId String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  deletedAt     DateTime?
+
+  loanRequest LoanRequest?        @relation(fields: [loanRequestId], references: [id])
+  order       Order?              @relation(fields: [orderId], references: [id])
+  procurement ProcurementRequest? @relation(fields: [procurementId], references: [id])
+
+  approvedBy   User?   @relation("ApprovedByUser", fields: [approvedById], references: [id])
+  approvedById String?
+
+  fromAccount          Wallet?              @relation("FromAccount", fields: [fromAccountId], references: [id])
+  toAccount            Wallet?              @relation("ToAccount", fields: [toAccountId], references: [id])
+  transactionHistories TransactionHistory[]
+  repaymentSchedules   RepaymentSchedule[]  @relation("RepaymentTransaction")
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([loanRequestId])
+  @@index([orderId])
+  @@index([procurementId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  role      UserRole
+  action    String
+  details   String? // <-- make optional
+  createdAt DateTime @default(now())
+}
+
+model ProfitShare {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Float
+  createdAt DateTime @default(now())
+}
+
+model TransactionHistory {
+  id             String            @id @default(uuid())
+  transactionId  String
+  transaction    Transaction       @relation(fields: [transactionId], references: [id])
+  previousStatus TransactionStatus
+  newStatus      TransactionStatus
+  changedAt      DateTime          @default(now())
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  title       String
+  message     String
+  type        NotificationType
+  referenceId String?
+  isRead      Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  UserNotification UserNotification[]
+}
+
+model UserNotification {
+  id             String       @id @default(uuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id])
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id])
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model AdmingNotification {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Reports {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  reportType String
+  content    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Account {
+  id            String      @id @default(uuid())
+  accountNumber String      @unique
+  balance       Float       @default(0)
+  accountType   AccountType
+  description   String?
+  status        Status      @default(ACTIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([accountType])
+  @@index([status])
+}
+
+// Consider adding procurement-related models
+model ProcurementRequest {
+  id            String            @id @default(uuid())
+  farmerId      String
+  farmer        User              @relation(fields: [farmerId], references: [id])
+  loanRequestId String? // Link to the loan that funds this procurement
+  items         ProcurementItem[]
+  totalAmount   Float
+  status        ProcurementStatus @default(PENDING)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  disburesement String?
+
+  LoanRequest LoanRequest[]
+
+  Transaction Transaction[]
+}
+
+model ProcurementItem {
+  id                   String  @id @default(uuid())
+  procurementRequestId String
+  productName          String
+  quantity             Int
+  estimatedPrice       Float
+  supplierId           String? // Potential supplier
+  supplier             User?   @relation(fields: [supplierid], references: [id])
+  supplierid           String?
+  // ... other fields
+
+  ProcurementRequest ProcurementRequest[]
+}
+
+model ProductView {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  viewedAt   DateTime @default(now())
+  durationMs Int? // How long they viewed the product in milliseconds
+
+  @@index([userId])
+  @@index([productId])
+  @@index([viewedAt])
+}
+
+model ProductClick {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  clickedAt DateTime @default(now())
+  action    String? // "view_details", "contact_seller", "save", etc.
+
+  @@index([userId])
+  @@index([productId])
+}
+
+model UserSearch {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  query      String
+  results    Json? // Store search results metadata
+  searchedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([query])
+  @@index([searchedAt])
+}
+
+model SavedProduct {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  savedAt   DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+model UserPreferences {
+  id                  String            @id @default(uuid())
+  userId              String            @unique
+  user                User              @relation(fields: [userId], references: [id])
+  preferredCategories ProductCategory[]
+  preferredLocations  String[] // States/LGAs they prefer products from
+  priceRangeMin       Float?
+  priceRangeMax       Float?
+  sellerRatingMin     Int?              @default(3)
+  distanceRadius      Int?              @default(50) // km
+  updatedAt           DateTime          @updatedAt
+}
+
+model MarketTrend {
+  id           String          @id @default(uuid())
+  category     ProductCategory
+  averagePrice Float
+  demandIndex  Float // A score representing demand
+  supplyIndex  Float // A score representing supply
+  trendDate    DateTime        @default(now())
+
+  @@unique([category, trendDate])
+}
+
+model SeasonalPattern {
+  id              String   @id @default(uuid())
+  cropType        CropType
+  plantingMonth   Int
+  harvestingMonth Int
+  averageYield    Float
+  patternYear     Int
+  createdAt       DateTime @default(now())
+
+  @@unique([cropType, patternYear])
+}
+
+model WeatherData {
+  id          String   @id @default(uuid())
+  location    String
+  date        DateTime
+  temperature Float
+  rainfall    Float
+  humidity    Float
+  createdAt   DateTime @default(now())
+
+  @@unique([location, date])
+}
+
+model SoilHealthRecord {
+  id             String   @id @default(uuid())
+  farmLocation   String
+  date           DateTime
+  pHLevel        Float
+  nutrientLevels Json // e.g., { "N": 20, "P": 15, "K": 10 }
+  createdAt      DateTime @default(now())
+
+  @@unique([farmLocation, date])
+}
+
+model CropDiseaseIncident {
+  id           String   @id @default(uuid())
+  cropType     CropType
+  location     String
+  incidentDate DateTime
+  severity     String
+  description  String
+  createdAt    DateTime @default(now())
+
+  @@index([cropType])
+  @@index([location])
+}
+
+model PestInfestationRecord {
+  id          String   @id @default(uuid())
+  cropType    CropType
+  location    String
+  recordDate  DateTime
+  pestType    String
+  severity    String
+  description String
+  createdAt   DateTime @default(now())
+
+  @@index([cropType])
+  @@index([location])
+}
+
+model AgriculturalNews {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  source      String
+  publishDate DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([publishDate])
+}
+
+model FarmingTips {
+  id        String    @id @default(uuid())
+  title     String
+  content   String
+  cropType  CropType?
+  createdAt DateTime  @default(now())
+
+  @@index([cropType])
+}
+
+model MarketPriceAlert {
+  id              String          @id @default(uuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id])
+  productCategory ProductCategory
+  targetPrice     Float
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([productCategory])
+}
+
+// Visitor Event Tracking - Persists analytics/events for both anonymous and authenticated users
+// This survives session expiry and browser restarts, enabling identity merge on registration
+model VisitorEvent {
+  id         String   @id @default(uuid())
+  visitorId  String   // Anonymous visitor UUID (persists across sessions)
+  sessionId  String   // Current session UUID (changes on session rotation)
+  userId     String?  // User ID if authenticated (nullable for anonymous events)
+  user       User?    @relation(fields: [userId], references: [id])
+  eventType  String   // e.g., "page_view", "product_view", "cart_action", "loan_view", "search", "market_interaction"
+  payload    Json?    // Flexible JSON payload for event-specific data
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([visitorId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+}
